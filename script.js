@@ -6,55 +6,7 @@
 (() => {
   'use strict';
 
-  /* =========================================================
-     0. NOTEBOOK BOOT / ENTRANCE OVERLAY
-     Plays a short "kernel starting → cells running → checkpoint
-     saved" sequence, then fades into the site. Skippable, shown
-     once per session, and skipped entirely under reduced-motion.
-     ========================================================= */
-  const initBootScreen = () => {
-    const screen = document.getElementById('boot-screen');
-    if (!screen) return;
 
-    const dismiss = () => {
-      screen.classList.add('done');
-      document.body.classList.remove('booting');
-      setTimeout(() => screen.remove(), 700);
-    };
-
-    document.body.classList.add('booting');
-    const linesEl = document.getElementById('boot-lines');
-    const barEl = document.getElementById('boot-bar-fill');
-    const statusEl = document.getElementById('boot-status');
-
-    const steps = [
-      { t: 250,  pct: 15,  status: 'Connecting to kernel', line: '[<span class="tag">I</span>] Starting Python 3.11 kernel…' },
-      { t: 700,  pct: 38,  status: 'Kernel ready',         line: '[<span class="tag">I</span>] Kernel connected · ipykernel' },
-      { t: 1150, pct: 64,  status: 'Running all cells',    line: '[<span class="tag">I</span>] Executing notebook cells…' },
-      { t: 1600, pct: 86,  status: 'Rendering outputs',    line: '[<span class="tag">I</span>] Rendering models &amp; visualizations…' },
-      { t: 2050, pct: 100, status: 'Checkpoint saved',     line: '<span class="ok">✓</span> Checkpoint saved · portfolio ready' },
-    ];
-
-    let live = true;
-    const skip = () => { if (live) { live = false; dismiss(); } };
-    screen.addEventListener('click', skip);
-    window.addEventListener('keydown', skip, { once: true });
-
-    steps.forEach((s) => setTimeout(() => {
-      if (!live) return;
-      if (statusEl) statusEl.innerHTML = s.status + '<span class="boot-cursor">▍</span>';
-      if (barEl) barEl.style.width = s.pct + '%';
-      if (linesEl) {
-        const div = document.createElement('div');
-        div.className = 'boot-line';
-        div.innerHTML = s.line;
-        linesEl.appendChild(div);
-      }
-    }, s.t));
-
-    setTimeout(() => { if (live) { live = false; dismiss(); } }, 2650);
-  };
-  initBootScreen();
 
   /* =========================================================
      8. SCROLL REVEAL OBSERVER
@@ -97,12 +49,12 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = (canvas.width = canvas.clientWidth);
+    let height = (canvas.height = canvas.clientHeight);
 
     window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = canvas.clientWidth;
+      height = canvas.height = canvas.clientHeight;
     });
 
     // ── A layered neural net that animates a forward pass (blue signal flowing
@@ -117,9 +69,8 @@
       const leftX = width * 0.05, rightX = width - width * 0.05;
       // Start the network vertically right after the title ("...BI Engineer"),
       // filling the hero space below it.
-      const titleEl = document.querySelector('.hero-title');
-      const topY = titleEl ? titleEl.getBoundingClientRect().bottom + 28 : height * 0.45;
-      const botY = height - 24;
+      const topY = 12;
+      const botY = height - 65;
       const colGap = (rightX - leftX) / (shape.length - 1);
       layers = shape.map((count, li) => {
         const x = leftX + li * colGap;
@@ -191,33 +142,56 @@
         });
       });
 
-      if (running) requestAnimationFrame(animate);
+      document.getElementById('process-status').textContent = dir > 0 ? 'Forward pass: inputs become a prediction' : 'Backward pass: feedback adjusts the model';
+      if (running) frame = requestAnimationFrame(animate);
     };
 
-    let running = true;
-    animate();
-    const resume = () => { if (!running) { running = true; animate(); } };
-
-    // Show the background only through the hero's summary-metrics cell; fade it out
-    // and pause it once the reader scrolls past that cell.
-    canvas.style.transition = 'opacity 0.5s ease';
-    const cutoffEl = document.getElementById('cell-0') || document.querySelector('.hero');
-    const updateVisibility = () => {
-      let past = false;
-      if (cutoffEl) {
-        const bottom = cutoffEl.getBoundingClientRect().bottom;
-        past = bottom < window.innerHeight * 0.25; // metrics cell scrolled mostly out of view
-      }
-      canvas.style.opacity = past ? '0' : '1';
-      if (past) { running = false; } else { resume(); }
+    let running = false;
+    let frame;
+    const drawer = document.getElementById('process-drawer');
+    const open = document.getElementById('process-open');
+    const play = document.getElementById('process-play');
+    const expand = document.getElementById('process-expand');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    drawer.inert = true;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      running = !drawer.classList.contains('is-collapsed') && !paused && !document.hidden;
+      play.textContent = paused ? 'Play' : 'Pause';
+      play.setAttribute('aria-label', paused ? 'Play process animation' : 'Pause process animation');
+      if (!drawer.classList.contains('is-collapsed')) animate();
     };
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    window.addEventListener('resize', updateVisibility);
-    updateVisibility();
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) running = false; else updateVisibility();
+    open.addEventListener('click', () => {
+      drawer.classList.remove('is-collapsed');
+      drawer.inert = false;
+      open.setAttribute('aria-expanded', 'true');
+      sync();
+      play.focus();
     });
+    const close = () => {
+      drawer.classList.add('is-collapsed');
+      drawer.inert = true;
+      open.setAttribute('aria-expanded', 'false');
+      sync();
+      open.focus();
+    };
+    document.getElementById('process-close').addEventListener('click', close);
+    drawer.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    play.addEventListener('click', () => { paused = !paused; sync(); });
+    expand.addEventListener('click', () => {
+      const expanded = drawer.classList.toggle('is-expanded');
+      expand.textContent = expanded ? 'Reduce' : 'Expand';
+      expand.setAttribute('aria-label', expanded ? 'Reduce visualizer' : 'Expand visualizer');
+    });
+    new ResizeObserver(() => {
+      width = canvas.width = canvas.clientWidth;
+      height = canvas.height = canvas.clientHeight;
+      buildNet();
+      sync();
+    }).observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', () => { paused = reduced.matches; sync(); });
   };
 
   /* =========================================================
@@ -243,17 +217,21 @@
      ========================================================= */
   const initNotebookLab = () => {
     let globalExecCount = 1;
-
-    // Attach toast feedback to Jupyter Notebook Header buttons
-    document.querySelectorAll('.jp-tb-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const title = btn.getAttribute('title') || 'Notebook Action';
-        if (title.includes('Save')) showToast('Notebook checkpoint saved to local session.');
-        else if (title.includes('Insert')) showToast('Inserted new cell below [Code].');
-        else if (title.includes('Interrupt')) showToast('Kernel execution interrupted.');
-        else if (title.includes('Restart')) { showToast('Python 3.11 kernel restarted.'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      });
-    });
+    let generation = 0;
+    let batchRunning = false;
+    const status = document.getElementById('notebook-status');
+    const progress = document.getElementById('execution-progress');
+    let completed = 0;
+    const playIcon = '<svg width=12 height=12 viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    const collapseIcon = '<svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+    const setExpanded = (cell, expanded) => {
+      cell.classList.toggle('is-run', expanded);
+      const button = cell.querySelector('.cell-run');
+      button.setAttribute('aria-expanded', String(expanded));
+      button.title = expanded ? 'Collapse output' : 'Run cell and reveal output';
+      button.setAttribute('aria-label', button.title);
+      button.innerHTML = (expanded ? collapseIcon : playIcon) + '<span>' + (expanded ? 'Hide' : 'Run') + '</span>';
+    };
 
     const runCell = (cell) => {
       return new Promise((resolve) => {
@@ -261,16 +239,28 @@
         const prompt = cell.querySelector('.cell-prompt');
         const outPrompt = cell.querySelector('.out-prompt');
 
+        if (cell.classList.contains('is-executing')) { resolve(); return; }
+        const token = generation;
+        cell.classList.add('is-executing');
+        cell.setAttribute('aria-busy', 'true');
         prompt.textContent = 'In [*]:';
         btn.style.opacity = '0.5';
 
         setTimeout(() => {
+          cell.classList.remove('is-executing');
+          cell.setAttribute('aria-busy', 'false');
+          if (token !== generation) { prompt.textContent = 'In [ ]:'; btn.style.opacity = '1'; resolve(); return; }
           globalExecCount += 1;
           prompt.textContent = `In [${globalExecCount}]:`;
           if (outPrompt) outPrompt.textContent = `Out[${globalExecCount}]:`;
           btn.style.opacity = '1';
-          showToast(`Executed cell In [${globalExecCount}]`);
-          cell.classList.add('is-run'); // reveals the output
+          if (batchRunning) {
+            completed += 1;
+            progress.value = completed;
+            status.textContent = `Running ${completed} / ${progress.max}`;
+          } else { status.textContent = 'Cell complete'; }
+          status.dataset.state = batchRunning ? 'running' : 'complete';
+          setExpanded(cell, true);
           resolve();
         }, 320);
       });
@@ -279,16 +269,21 @@
     // Hide each cell's output until its ▶ is clicked.
     document.querySelectorAll('.cell-collapsed-hint, .cell-toggle').forEach((el) => el.remove());
     document.querySelectorAll('.nb-cell').forEach((cell) => {
-      if (cell.querySelector('.cell-out')) cell.classList.add('collapsible');
+      if (cell.querySelector('.cell-out')) {
+        cell.classList.add('collapsible');
+        setExpanded(cell, false);
+      }
     });
 
     // The bar ▶ toggles: 1st click runs and shows the output, 2nd click hides it again.
     document.querySelectorAll('.cell-run').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const cell = e.target.closest('.nb-cell');
-        if (!cell) return;
+        if (!cell || batchRunning || cell.classList.contains('is-executing')) return;
         if (cell.classList.contains('collapsible') && cell.classList.contains('is-run')) {
-          cell.classList.remove('is-run'); // hide on second click
+          setExpanded(cell, false);
+          status.textContent = 'Output hidden';
+          status.dataset.state = 'idle';
         } else {
           runCell(cell);
         }
@@ -299,24 +294,63 @@
     const runAllBtn = document.getElementById('nb-runall-btn');
     if (runAllBtn) {
       runAllBtn.addEventListener('click', async () => {
+        if (batchRunning) return;
+        batchRunning = true;
+        const token = generation;
+        runAllBtn.disabled = true;
+        completed = 0;
+        progress.max = document.querySelectorAll('.nb-cell').length;
+        progress.value = 0;
+        progress.hidden = false;
+        status.dataset.state = 'running';
+        status.textContent = `Running 0 / ${progress.max}`;
         runAllBtn.style.opacity = '0.6';
         runAllBtn.textContent = 'Running...';
         for (const cell of document.querySelectorAll('.nb-cell')) {
+          if (token !== generation) break;
           await runCell(cell);
           await new Promise((r) => setTimeout(r, 120));
         }
         // Also expand the df.* accordion cells (projects / experience / skills / contact).
         for (const acc of document.querySelectorAll('.df-accordion-container')) {
+          if (token !== generation) break;
           if (!acc.classList.contains('expanded')) {
             acc.classList.add('expanded');
             acc.querySelector('.df-accordion-header')?.setAttribute('aria-expanded', 'true');
             await new Promise((r) => setTimeout(r, 120));
           }
         }
+        if (token === generation) document.querySelectorAll('.markdown-cell').forEach(cell => { cell.open = true; });
+        batchRunning = false;
+        runAllBtn.disabled = false;
+        progress.hidden = true;
+        if (token === generation) { status.textContent = `${completed} cells complete`; status.dataset.state = 'complete'; }
         runAllBtn.style.opacity = '1';
         runAllBtn.textContent = '▶ Run All';
       });
     }
+
+    document.getElementById('nb-collapseall-btn').addEventListener('click', () => {
+      generation += 1;
+      document.querySelectorAll('.markdown-cell').forEach(cell => { cell.open = false; });
+      document.querySelectorAll('.nb-cell').forEach(cell => setExpanded(cell, false));
+      document.querySelectorAll('.df-accordion-container').forEach(acc => {
+        acc.classList.remove('expanded');
+        acc.querySelector('.df-accordion-header').setAttribute('aria-expanded', 'false');
+      });
+      progress.hidden = true;
+      status.textContent = 'Outputs hidden';
+      status.dataset.state = 'idle';
+    });
+    let lastSample = performance.now();
+    setInterval(() => {
+      const now = performance.now();
+      const lag = Math.max(0, now - lastSample - 1000);
+      lastSample = now;
+      document.getElementById('cpu-stat').textContent = document.hidden ? 'Paused' : Math.round(lag) + ' ms';
+      const memory = performance.memory;
+      document.getElementById('ram-stat').textContent = memory ? (memory.usedJSHeapSize / 1048576).toFixed(1) + ' MB' : 'Unavailable';
+    }, 1000);
 
     // Tab switcher smooth jump
     const tabs = document.querySelectorAll('.nb-tab');
@@ -563,6 +597,7 @@
      ========================================================= */
   const initDataframeAccordions = () => {
     const sections = [
+      { id: 'about', label: 'portfolio.about', comment: 'professional summary' },
       { id: 'work',       label: 'df.projects',   comment: 'featured work' },
       { id: 'experience', label: 'df.experience', comment: 'career timeline' },
       { id: 'skills',     label: 'df.skills',      comment: 'the toolkit' },
@@ -580,7 +615,16 @@
 
       // Cells inside the accordion always show their output — the accordion IS the
       // collapse, so don't double-hide them (that made df.projects look empty).
-      el.querySelectorAll('.nb-cell').forEach((c) => c.classList.remove('collapsible'));
+      el.querySelectorAll('.nb-cell').forEach((c) => {
+        c.classList.add('is-run');
+        const button = c.querySelector('.cell-run');
+        if (button) {
+          button.setAttribute('aria-expanded', 'true');
+          button.setAttribute('aria-label', 'Collapse output');
+          button.title = 'Collapse output';
+          button.innerHTML = '<svg width=12 height=12 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span>Hide</span>';
+        }
+      });
 
       // Create accordion container
       const wrapper = document.createElement('div');
@@ -590,14 +634,16 @@
       const header = document.createElement('button');
       header.className = 'df-accordion-header';
       header.setAttribute('aria-expanded', 'false');
+      header.setAttribute('aria-controls', `section-output-${sec.id}`);
       header.innerHTML =
-        `<span class="df-run" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>` +
+        `<span class="df-run"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="label-more">See more</span><span class="label-hide">Hide</span></span>` +
         `<span class="cell-prompt">In&nbsp;[${7 + i}]:</span>` +
         `<code class="cell-code"><span class="k-var">${sec.label}</span>()  <span class="k-com"># ${sec.comment}</span></code>` +
         `<span class="df-arrow" aria-hidden="true">▸</span>`;
 
       const content = document.createElement('div');
       content.className = 'df-accordion-content';
+      content.id = `section-output-${sec.id}`;
       
       const inner = document.createElement('div');
       inner.className = 'df-accordion-inner';
@@ -618,7 +664,7 @@
 
     // Nav links (notebook-header menu bar): expand the target's accordion FIRST,
     // then smooth-scroll once it's open so the jump lands at the right spot.
-    document.querySelectorAll('.jp-menu-bar a').forEach(link => {
+    document.querySelectorAll('.jp-menu-bar a, .hero-actions a').forEach(link => {
       link.addEventListener('click', (e) => {
         const href = link.getAttribute('href');
         if (!href || !href.startsWith('#')) return;

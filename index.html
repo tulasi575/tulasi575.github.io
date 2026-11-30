@@ -13,39 +13,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Outfit:wght@200..800&family=JetBrains+Mono:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=v28" />
+  <link rel="stylesheet" href="styles.css?v=v36" />
 </head>
 <body class="ds-portfolio">
-
-  <!-- ============ NOTEBOOK BOOT / ENTRANCE OVERLAY ============ -->
-  <div id="boot-screen" class="boot-screen" role="status" aria-label="Loading">
-    <div class="boot-inner">
-      <div class="boot-head">
-        <svg class="boot-logo" width="30" height="34" viewBox="0 0 256 288" fill="none" aria-hidden="true">
-          <path d="M128 0C57.3 0 0 57.3 0 128s57.3 128 128 128 128-57.3 128-128S198.7 0 128 0zm0 236c-59.6 0-108-48.4-108-108S68.4 20 128 20s108 48.4 108 108-48.4 108-108 108z" fill="#F37626"/>
-          <circle cx="128" cy="70" r="14" fill="#616161"/>
-          <circle cx="128" cy="186" r="14" fill="#616161"/>
-          <circle cx="70" cy="128" r="14" fill="#F37626"/>
-        </svg>
-        <div>
-          <div class="boot-title">makineni_portfolio.ipynb</div>
-          <div class="boot-sub">Python 3.11 (ipykernel)</div>
-        </div>
-      </div>
-      <div class="boot-lines" id="boot-lines" aria-hidden="true"></div>
-      <div class="boot-bar"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
-      <div class="boot-foot">
-        <span class="boot-status" id="boot-status">Starting kernel<span class="boot-cursor">▍</span></span>
-        <span class="boot-skip">click to skip</span>
-      </div>
-    </div>
-  </div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Canvas for interactive ambient data/neural particles (decorative) -->
-  <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+  <!-- Optional neural-network process visualizer -->
+  <aside class="process-drawer is-collapsed" id="process-drawer" aria-label="Neural network process visualizer">
+    <div class="process-drawer-head">
+      <div>
+        <strong>Model process</strong>
+        <span id="process-status">Forward pass: signals moving through the network</span>
+      </div>
+      <div class="process-drawer-actions">
+        <button type="button" id="process-play" aria-label="Pause process animation" title="Pause animation">Pause</button>
+        <button type="button" id="process-expand" aria-label="Expand process visualizer" title="Expand visualizer">Expand</button>
+        <button type="button" id="process-close" aria-label="Collapse process visualizer" title="Collapse visualizer">Close</button>
+      </div>
+    </div>
+    <div class="process-canvas-wrap">
+      <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <p>Blue shows a forward prediction pass. Orange shows feedback moving backward to refine the model.</p>
+    </div>
+  </aside>
 
   <main id="top" class="main-content">
 
@@ -60,14 +52,14 @@
             <circle cx="70" cy="128" r="14" fill="#F37626"/>
           </svg>
           <div class="jp-title-block">
+            <span class="jp-owner-name">Gnana Tulasi Makineni</span>
             <span class="jp-nb-name">makineni_portfolio.ipynb</span>
-            <span class="jp-checkpoint">Last Checkpoint: Just now (autosaved)</span>
           </div>
         </div>
 
         <div class="jp-kernel-indicator">
           <span class="pulse-green"></span>
-          <span class="jp-kernel-text">Python 3.11 (ipykernel) &nbsp;·&nbsp; Idle</span>
+          <span class="jp-kernel-text">Browser runtime · Ready</span>
         </div>
       </div>
 
@@ -80,41 +72,27 @@
         <a href="#contact">Contact</a>
       </nav>
 
+    </div>
+
+
+    <div class="notebook-controller" aria-label="Notebook controls">
+      <div class="notebook-label"><strong>Notebook</strong><span>5 interactive cells</span></div>
       <div class="jp-toolbar">
-        <button class="jp-tb-btn" title="Save Notebook" aria-label="Save notebook">Save</button>
-        <button class="jp-tb-btn" title="Insert Cell Below" aria-label="Insert cell below">+</button>
         <button class="jp-tb-btn jp-tb-run" id="nb-runall-btn" title="Run All Cells" aria-label="Run all cells">&#9654; Run All</button>
-        <button class="jp-tb-btn" title="Interrupt Kernel" aria-label="Interrupt kernel">&#9632;</button>
-        <button class="jp-tb-btn" title="Restart Kernel" aria-label="Restart kernel">&#8635;</button>
-        <div class="jp-tb-divider"></div>
-        <select class="jp-tb-select" aria-label="Cell type"><option>Code</option><option>Markdown</option></select>
+        <button class="jp-tb-btn" id="nb-collapseall-btn" title="Collapse all outputs" aria-label="Collapse all cell outputs">Collapse All</button>
+        <button class="jp-tb-btn" id="process-open" title="Open model process visualizer" aria-controls="process-drawer" aria-expanded="false">Model Process</button>
         <div class="jp-tb-right">
-          <span class="jp-sys-stat">CPU: 4% &nbsp;·&nbsp; RAM: 1.4 / 8.0 GB &nbsp;·&nbsp; CUDA 12.1</span>
+          <span class="jp-sys-stat" title="Measured timer delay and JavaScript heap memory, where supported. These are not machine CPU or total RAM readings."><span class="sys-live-dot"></span> Browser delay: <strong id="cpu-stat">—</strong> &nbsp;·&nbsp; JS memory: <strong id="ram-stat">Unavailable</strong></span>
         </div>
       </div>
+      <div class="execution-feedback"><span id="notebook-status" role="status" aria-live="polite">Ready</span><progress id="execution-progress" max="5" value="0" aria-label="Cells completed" hidden></progress></div>
     </div>
+
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <div class="md-bar">
-        <span class="md-mark">▌</span>
-        <span class="md-src"># Gnana Tulasi Makineni - Data Scientist &amp; BI Developer</span>
-        <span class="md-tag">markdown cell</span>
-      </div>
-
-      <div class="hero-meta">
-        <span class="meta-dot"></span>
-        <span class="meta-text">DATA SCIENCE PORTFOLIO · 2026</span>
-        <span class="meta-divider"></span>
-        <span class="meta-text">BOWLING GREEN, OH</span>
-      </div>
-
-      <p class="hero-name">Gnana Tulasi <span class="title-highlight">Makineni</span></p>
-
-      <div class="pronounce">
-        <span class="pronounce-key">pronunciation</span>
-        <span class="pronounce-val">/ <em>g-nah</em>-nuh &nbsp;·&nbsp; <em>too</em>-luh-see &nbsp;·&nbsp; muh-kih-<em>neh</em>-nee /</span>
-      </div>
+      <details class="markdown-cell" open>
+      <summary class="md-bar"><span class="disclosure-action"><span class="label-more">See more</span><span class="label-hide">Hide</span></span><span class="md-src"># About this notebook</span><span class="md-tag">Markdown</span></summary>
 
       <h1 class="hero-title">
         <span class="title-line">Data Scientist</span>
@@ -140,8 +118,11 @@
         <a href="#contact" class="btn btn-ghost">Get in Touch</a>
       </div>
 
+      </details>
+
       <!-- Notebook Output 1: Headline Metrics -->
       <div class="nb-cell nb-cell--hero" data-cell id="cell-0" data-reveal>
+        <p class="cell-description"><strong>Portfolio snapshot</strong><span>Experience & impact</span></p>
         <div class="cell-bar">
           <button class="cell-run" type="button" title="Execute cell"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
           <span class="cell-prompt">In&nbsp;[1]:</span>
@@ -238,6 +219,7 @@
 
         <!-- PROJECT 1: Healthcare Claim Routing Engine -->
         <article class="project-card nb-cell" id="proj-claim-routing" data-cell data-reveal>
+          <p class="cell-description"><strong>Healthcare savings</strong><span>Claim volume & provider rates</span></p>
           <div class="cell-bar">
             <button class="cell-run" type="button" title="Run cell"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
             <span class="cell-prompt">In&nbsp;[3]:</span>
@@ -303,6 +285,7 @@
 
         <!-- PROJECT 2: Manufacturing Real-Time KPI Dashboard -->
         <article class="project-card nb-cell" id="proj-libbey-kpi" data-cell data-reveal>
+          <p class="cell-description"><strong>Manufacturing telemetry</strong><span>Yield, OEE & energy</span></p>
           <div class="cell-bar">
             <button class="cell-run" type="button" title="Run cell"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
             <span class="cell-prompt">In&nbsp;[4]:</span>
@@ -358,6 +341,7 @@
 
         <!-- PROJECT 3: Biological Age Estimator ML Playground -->
         <article class="project-card nb-cell" id="proj-bio-age" data-cell data-reveal>
+          <p class="cell-description"><strong>Biological age</strong><span>Health inputs & estimated age</span></p>
           <div class="cell-bar">
             <button class="cell-run" type="button" title="Run cell"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
             <span class="cell-prompt">In&nbsp;[5]:</span>
@@ -460,6 +444,7 @@
       </div>
 
       <div class="lab-card nb-cell" data-cell>
+        <p class="cell-description"><strong>Project comparison</strong><span>Tools, industries & outcomes</span></p>
         <div class="cell-bar">
           <button class="cell-run" type="button" title="Run cell"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
           <span class="cell-prompt">In&nbsp;[6]:</span>
@@ -739,11 +724,11 @@
       <span class="footer-sub">Data Scientist &amp; BI Developer</span>
     </div>
     <div class="footer-right">
-      <span>© 2026 · Executed in 0.038s · Python 3.11 Kernel</span>
+      <span>© 2026 Gnana Tulasi Makineni</span>
       <a href="#top" class="back-to-top" aria-label="Back to top">↑ Top</a>
     </div>
   </footer>
 
-  <script src="script.js?v=v28"></script>
+  <script src="script.js?v=v36"></script>
 </body>
 </html>
