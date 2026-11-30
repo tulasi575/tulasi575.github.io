@@ -320,7 +320,6 @@
             await new Promise((r) => setTimeout(r, 120));
           }
         }
-        if (token === generation) document.querySelectorAll('.markdown-cell').forEach(cell => { cell.open = true; });
         batchRunning = false;
         runAllBtn.disabled = false;
         progress.hidden = true;
@@ -332,7 +331,6 @@
 
     document.getElementById('nb-collapseall-btn').addEventListener('click', () => {
       generation += 1;
-      document.querySelectorAll('.markdown-cell').forEach(cell => { cell.open = false; });
       document.querySelectorAll('.nb-cell').forEach(cell => setExpanded(cell, false));
       document.querySelectorAll('.df-accordion-container').forEach(acc => {
         acc.classList.remove('expanded');
@@ -597,7 +595,6 @@
      ========================================================= */
   const initDataframeAccordions = () => {
     const sections = [
-      { id: 'about', label: 'portfolio.about', comment: 'professional summary' },
       { id: 'work',       label: 'df.projects',   comment: 'featured work' },
       { id: 'experience', label: 'df.experience', comment: 'career timeline' },
       { id: 'skills',     label: 'df.skills',      comment: 'the toolkit' },

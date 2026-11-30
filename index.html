@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Outfit:wght@200..800&family=JetBrains+Mono:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=v36" />
+  <link rel="stylesheet" href="styles.css?v=v37" />
 </head>
 <body class="ds-portfolio">
 
@@ -91,23 +91,37 @@
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <details class="markdown-cell" open>
-      <summary class="md-bar"><span class="disclosure-action"><span class="label-more">See more</span><span class="label-hide">Hide</span></span><span class="md-src"># About this notebook</span><span class="md-tag">Markdown</span></summary>
+      <section class="markdown-cell about-intro" id="about" aria-label="About Gnana Tulasi Makineni">
+        <div class="md-bar"><span class="md-src"># About</span><span class="md-tag">Markdown</span></div>
+        <div class="about-grid">
+        <div class="about-portrait" data-reveal>
+          <div class="portrait-frame">
+            <div class="portrait-ring"></div>
+            <div class="portrait-inner">
+              <img src="tulasi_image.jpg" alt="Gnana Tulasi Makineni"/>
+            </div>
+          </div>
+          <div class="portrait-caption">
+            <span class="caption-mark">●</span>
+            <span>Forward Deployed Engineer @ Actual Reality Tech</span>
+          </div>
+        </div>
 
+
+          <div class="about-content">
       <h1 class="hero-title">
         <span class="title-line">Data Scientist</span>
         <span class="title-line title-highlight">&amp; BI Engineer</span>
       </h1>
-
-      <div class="hero-tagline">
-        <p class="tagline-lead">Turning complex data &amp; ML models into actionable decisions.</p>
-        <div class="hero-pills">
-          <span class="h-pill">Live Analytics Engines</span>
-          <span class="h-pill">Predictive Healthcare ML</span>
-          <span class="h-pill">Executive Power BI</span>
-        </div>
-      </div>
-
+          <p class="about-bio">
+            I'm a Data Scientist & BI Engineer who believes data should <em>do</em> something, not just sit in a report.
+            I build systems that translate messy real-world signals into decisions that actually move the needle.
+          </p>
+          <div class="about-meta-chips">
+            <span class="meta-chip">Bowling Green, OH</span>
+            <span class="meta-chip">M.S. Computer Science (BGSU)</span>
+            <span class="meta-chip">Python · PyTorch · Power BI · SQL · LLMs</span>
+          </div>
       <div class="hero-actions">
         <a href="#work" class="btn btn-primary">
           <span>Explore Projects</span>
@@ -117,8 +131,9 @@
         </a>
         <a href="#contact" class="btn btn-ghost">Get in Touch</a>
       </div>
-
-      </details>
+          </div>
+        </div>
+      </section>
 
       <!-- Notebook Output 1: Headline Metrics -->
       <div class="nb-cell nb-cell--hero" data-cell id="cell-0" data-reveal>
@@ -156,50 +171,7 @@
     </section>
 
     <!-- ============ ABOUT (Condensed & Visual) ============ -->
-    <section class="about" id="about">
-      <div class="md-bar">
-        <span class="md-mark">▌</span>
-        <span class="md-src">## About - Forward Deployed Data Scientist</span>
-        <span class="md-tag">markdown cell</span>
-      </div>
 
-      <div class="section-label">
-        <span class="label-num">01</span>
-        <span class="label-text">ABOUT &amp; IMPACT</span>
-      </div>
-
-      <div class="about-grid">
-        <div class="about-portrait" data-reveal>
-          <div class="portrait-frame">
-            <div class="portrait-ring"></div>
-            <div class="portrait-inner">
-              <img src="tulasi_image.jpg" alt="Gnana Tulasi Makineni"/>
-            </div>
-          </div>
-          <div class="portrait-caption">
-            <span class="caption-mark">●</span>
-            <span>Forward Deployed Engineer @ Actual Reality Tech</span>
-          </div>
-        </div>
-
-        <div class="about-content" data-reveal>
-          <h2 class="about-headline">
-            Professional Summary
-          </h2>
-
-          <p class="about-bio">
-            I'm a Data Scientist & BI Engineer who believes data should <em>do</em> something, not just sit in a report.
-            I build systems that translate messy real-world signals into decisions that actually move the needle.
-          </p>
-
-          <div class="about-meta-chips">
-            <span class="meta-chip">Bowling Green, OH</span>
-            <span class="meta-chip">M.S. Computer Science (BGSU)</span>
-            <span class="meta-chip">Python · PyTorch · Power BI · SQL · LLMs</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ============ WORK / FEATURED PROJECTS ============ -->
     <section class="work" id="work">
@@ -729,6 +701,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=v36"></script>
+  <script src="script.js?v=v37"></script>
 </body>
 </html>

@@ -2250,3 +2250,14 @@ main.main-content { width: 100%; }
   .markdown-cell summary { flex-wrap: wrap; }
   .markdown-cell summary .md-src { font-size: .7rem; }
 }
+/* One persistent introduction; execution controls only affect notebook outputs. */
+.about-intro { padding: 20px 28px; }
+.about-intro .about-grid { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 32px; margin-top: 20px; align-items: center; }
+.about-intro .hero-title { margin-bottom: 16px; }
+.about-intro .about-bio { margin-top: 0; }
+.about-intro .portrait-caption { font-size: .72rem; }
+@media(max-width: 700px) {
+  .about-intro { padding: 16px; }
+  .about-intro .about-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .about-intro .about-portrait { max-width: 180px; }
+}
